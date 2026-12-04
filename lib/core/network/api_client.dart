@@ -3,17 +3,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import 'api_config.dart';
-
-/// Ошибка обмена с API, которую можно показать пользователю.
-class ApiException implements Exception {
-  const ApiException(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
-}
+import '../../data/dto/login_response_dto.dart';
+import '../config/app_config.dart';
+import '../error/failure.dart';
 
 /// HTTP-клиент: логинится под демо-пользователем и добавляет Bearer-токен.
 class ApiClient {
@@ -33,7 +25,7 @@ class ApiClient {
     }
 
     if (response.statusCode != 200) {
-      throw ApiException('Сервер вернул ошибку ${response.statusCode}.');
+      throw Failure('Сервер вернул ошибку ${response.statusCode}.');
     }
     return _decodeObject(response);
   }
@@ -57,34 +49,33 @@ class ApiClient {
 
     final response = await _client
         .post(
-          Uri.parse('${ApiConfig.baseUrl}/api/auth/login'),
+          Uri.parse('${AppConfig.baseUrl}/api/auth/login'),
           headers: const <String, String>{'Content-Type': 'application/json'},
           body: jsonEncode(<String, String>{
-            'login': ApiConfig.demoLogin,
-            'password': ApiConfig.demoPassword,
+            'login': AppConfig.demoLogin,
+            'password': AppConfig.demoPassword,
           }),
         )
         .timeout(const Duration(seconds: 10));
 
     if (response.statusCode != 200) {
-      throw ApiException(
+      throw Failure(
         'Не удалось авторизоваться в API (${response.statusCode}). '
         'Проверь, что бэкенд запущен на порту 3001.',
       );
     }
 
-    final body = _decodeObject(response);
-    final token = body['accessToken'];
-    if (token is! String || token.isEmpty) {
-      throw const ApiException('Сервер не вернул accessToken.');
+    final login = LoginResponseDto.fromJson(_decodeObject(response));
+    if (login.accessToken.isEmpty) {
+      throw const Failure('Сервер не вернул accessToken.');
     }
-    _accessToken = token;
+    _accessToken = login.accessToken;
   }
 
   Map<String, dynamic> _decodeObject(http.Response response) {
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) {
-      throw const ApiException('Сервер вернул неожиданный формат данных.');
+      throw const Failure('Сервер вернул неожиданный формат данных.');
     }
     return decoded;
   }

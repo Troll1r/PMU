@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// Настройки подключения к бэкенду из лабораторных по интернет-программированию.
-abstract final class ApiConfig {
+/// Настройки приложения и подключения к бэкенду.
+abstract final class AppConfig {
   /// Демонстрационный пользователь из seed-данных бэкенда.
   static const String demoLogin = 'user';
   static const String demoPassword = 'user123';
