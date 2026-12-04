@@ -7,7 +7,6 @@ import '../../data/dto/login_response_dto.dart';
 import '../config/app_config.dart';
 import '../error/failure.dart';
 
-/// HTTP-клиент: логинится под демо-пользователем и добавляет Bearer-токен.
 class ApiClient {
   ApiClient({http.Client? client}) : _client = client ?? http.Client();
 

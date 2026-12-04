@@ -2,7 +2,6 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'course_dto.g.dart';
 
-/// DTO курса — повторяет структуру JSON от бэкенда.
 @JsonSerializable()
 class CourseDto {
   const CourseDto({

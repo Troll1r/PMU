@@ -4,7 +4,6 @@ import 'course_dto.dart';
 
 part 'course_page_dto.g.dart';
 
-/// DTO страницы: `{ data, pages, items }`.
 @JsonSerializable(explicitToJson: true)
 class CoursePageDto {
   const CoursePageDto({

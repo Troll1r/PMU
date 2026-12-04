@@ -1,4 +1,3 @@
-/// Доменная модель курса — удобна для UI и не зависит от JSON.
 class Course {
   const Course({
     required this.id,

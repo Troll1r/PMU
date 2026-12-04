@@ -3,7 +3,6 @@ import '../mappers/course_mapper.dart';
 import '../remote/courses_api.dart';
 import 'course_repository.dart';
 
-/// Реализация репозитория через REST API.
 class HttpCourseRepository implements CourseRepository {
   HttpCourseRepository(this._api, this._mapper);
 

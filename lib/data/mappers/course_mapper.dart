@@ -1,7 +1,6 @@
 import '../../domain/models/course.dart';
 import '../dto/course_dto.dart';
 
-/// Преобразует DTO (JSON) в доменную модель (удобную для UI).
 class CourseMapper {
   const CourseMapper();
 

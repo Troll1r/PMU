@@ -2,7 +2,6 @@ import '../../core/config/app_config.dart';
 import '../../core/network/api_client.dart';
 import '../dto/course_page_dto.dart';
 
-/// Работа с конкретным эндпоинтом `/api/courses`.
 class CoursesApi {
   CoursesApi(this._apiClient);
 

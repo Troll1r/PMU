@@ -5,7 +5,6 @@ import '../data/repositories/course_repository.dart';
 import '../domain/models/course.dart';
 import '../domain/models/course_search_result.dart';
 
-/// Экран поиска курсов по REST API (лабораторная работа №5).
 class CoursesScreen extends StatefulWidget {
   const CoursesScreen({super.key, required this.repository});
 
