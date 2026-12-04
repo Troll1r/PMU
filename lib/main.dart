@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 
-import 'core/api_client.dart';
-import 'data/course_repository.dart';
-import 'data/http_course_repository.dart';
+import 'core/network/api_client.dart';
+import 'data/mappers/course_mapper.dart';
+import 'data/remote/courses_api.dart';
+import 'data/repositories/course_repository.dart';
+import 'data/repositories/http_course_repository.dart';
 import 'screens/courses_screen.dart';
 
 void main() {
-  final courseRepository = HttpCourseRepository(ApiClient());
+  final apiClient = ApiClient();
+  final courseRepository = HttpCourseRepository(
+    CoursesApi(apiClient),
+    const CourseMapper(),
+  );
+
   runApp(PmuApp(courseRepository: courseRepository));
 }
 

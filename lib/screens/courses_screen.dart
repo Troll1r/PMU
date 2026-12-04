@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../core/api_client.dart';
-import '../data/course_repository.dart';
-import '../models/course_dto.dart';
+import '../core/error/failure.dart';
+import '../data/repositories/course_repository.dart';
+import '../domain/models/course.dart';
+import '../domain/models/course_search_result.dart';
 
 /// Экран поиска курсов по REST API (лабораторная работа №5).
 class CoursesScreen extends StatefulWidget {
@@ -16,7 +17,7 @@ class CoursesScreen extends StatefulWidget {
 
 class _CoursesScreenState extends State<CoursesScreen> {
   final TextEditingController _searchController = TextEditingController();
-  late Future<CoursePageDto> _coursesFuture;
+  late Future<CourseSearchResult> _coursesFuture;
 
   @override
   void initState() {
@@ -30,7 +31,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
     super.dispose();
   }
 
-  Future<CoursePageDto> _load(String query) {
+  Future<CourseSearchResult> _load(String query) {
     return widget.repository.searchCourses(query: query, size: 50);
   }
 
@@ -102,12 +103,12 @@ class _CoursesScreenState extends State<CoursesScreen> {
             ),
           ),
           Expanded(
-            child: FutureBuilder<CoursePageDto>(
+            child: FutureBuilder<CourseSearchResult>(
               future: _coursesFuture,
               builder:
                   (
                     BuildContext context,
-                    AsyncSnapshot<CoursePageDto> snapshot,
+                    AsyncSnapshot<CourseSearchResult> snapshot,
                   ) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(child: CircularProgressIndicator());
@@ -120,8 +121,8 @@ class _CoursesScreenState extends State<CoursesScreen> {
                       );
                     }
 
-                    final page = snapshot.data;
-                    if (page == null || page.data.isEmpty) {
+                    final result = snapshot.data;
+                    if (result == null || result.courses.isEmpty) {
                       return _EmptyView(onReset: _resetSearch);
                     }
 
@@ -131,7 +132,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                           child: Text(
-                            'Найдено: ${page.items}',
+                            'Найдено: ${result.total}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -140,13 +141,13 @@ class _CoursesScreenState extends State<CoursesScreen> {
                         Expanded(
                           child: ListView.separated(
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                            itemCount: page.data.length,
+                            itemCount: result.courses.length,
                             separatorBuilder: (
                               BuildContext context,
                               int index,
                             ) => const SizedBox(height: 10),
                             itemBuilder: (BuildContext context, int index) =>
-                                _CourseCard(course: page.data[index]),
+                                _CourseCard(course: result.courses[index]),
                           ),
                         ),
                       ],
@@ -160,7 +161,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
   }
 
   String _errorMessage(Object? error) {
-    if (error is ApiException) {
+    if (error is Failure) {
       return error.message;
     }
     return 'Не удалось получить данные. Проверь, что бэкенд запущен '
@@ -171,7 +172,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
 class _CourseCard extends StatelessWidget {
   const _CourseCard({required this.course});
 
-  final CourseDto course;
+  final Course course;
 
   @override
   Widget build(BuildContext context) {
