@@ -42,6 +42,11 @@ class _CoursesScreenState extends State<CoursesScreen> {
     });
   }
 
+  void _searchFor(String query) {
+    _searchController.text = query;
+    _search();
+  }
+
   void _resetSearch() {
     _searchController.clear();
     _search();
@@ -97,6 +102,27 @@ class _CoursesScreenState extends State<CoursesScreen> {
                     ),
                   ),
                   child: const Text('Найти'),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: <Widget>[
+                ActionChip(
+                  label: const Text('Английский'),
+                  onPressed: () => _searchFor('Английский'),
+                ),
+                ActionChip(
+                  label: const Text('Испанский'),
+                  onPressed: () => _searchFor('Испанский'),
+                ),
+                ActionChip(
+                  label: const Text('Немецкий'),
+                  onPressed: () => _searchFor('Немецкий'),
                 ),
               ],
             ),
